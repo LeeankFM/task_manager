@@ -1,0 +1,19 @@
+# Maven
+target/
+*.class
+
+# SQLite
+*.db
+*.db-journal
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+.project
+.classpath
+.settings/
+
+# OS
+Thumbs.db
+.DS_Store
