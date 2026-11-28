@@ -1,38 +1,31 @@
 package com.practice;
 
-import java.util.List;
-import java.util.Optional;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 
-import com.practice.application.CreateTaskUseCase;
-import com.practice.application.DeleteTaskUseCase;
-import com.practice.application.GetTaskUseCase;
-import com.practice.application.UpdateTaskStatusUseCase;
-import com.practice.domain.model.Task;
+import com.practice.cli.TaskCli;
 import com.practice.infrastructure.ServiceFactory;
 
-public class Main {
+/**
+ * Punto de entrada. Con argumentos ejecuta un comando ({@code task add "idea" -p alta});
+ * sin argumentos abre el modo interactivo.
+ */
+public final class Main {
 
-    public static void main(String[] args) {
+    private Main() {
+    }
 
-        CreateTaskUseCase create = ServiceFactory.getCreateTaskUseCase();
-        GetTaskUseCase get = ServiceFactory.getGetTaskUseCase();
-        UpdateTaskStatusUseCase update = ServiceFactory.getUpdateTaskStatusUseCase();
-        DeleteTaskUseCase delete = ServiceFactory.getDeleteTaskUseCase();
+    public static void main(String[] args) throws IOException {
+        PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
+        PrintStream err = new PrintStream(System.err, true, StandardCharsets.UTF_8);
+        TaskCli cli = new TaskCli(ServiceFactory.sqlite(), out, err);
 
-        ServiceFactory.initDatabase();
-        create.createTask("Agua", "Tomar agua");
-        List<Task> tasks = get.getAllTasks();
-        tasks.forEach(item -> System.out.println(item.getTitle()));
-        Optional<Task> optionalTask = get.getTask(tasks.get(0).getId());
-        if (optionalTask.isPresent()) {
-            System.out.println("Encontre la tarea: " + optionalTask.get().getDescription());
-            System.out.println("antes del update: " + optionalTask.get().getCompleted());
-            update.updateTaskStatus(optionalTask.get().getId());
-            optionalTask = get.getTask(tasks.get(0).getId());
-            System.out.println(optionalTask.get().getCompleted());
-            delete.deleteTask(optionalTask.get().getId());
-            tasks = get.getAllTasks();
-            tasks.forEach(item -> System.out.println(item.getId()));
+        if (args.length > 0) {
+            System.exit(cli.run(args));
         }
+        cli.interactive(new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8)));
     }
 }
